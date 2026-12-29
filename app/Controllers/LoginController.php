@@ -54,7 +54,7 @@ class LoginController extends BaseController
         $userEmail = $this->request->getPost('user_email');
         $password = $this->request->getPost('user_password');
 
-        // Check if email already exists before inserting
+
         if ($userModel->where('user_email', $userEmail)->first()) {
             return redirect()->back()->withInput()->with('error', 'Email is already registered. Please log in.');
         }

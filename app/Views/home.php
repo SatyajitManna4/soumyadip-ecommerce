@@ -44,19 +44,28 @@
                 <?php foreach ($products as $product): ?>
                     <div class="col-md-4 col-lg-3">
                         <div class="card h-100 shadow-sm">
+                            <?php if (!empty($product['product_image'])): ?>
+                                <img src="<?= esc($product['product_image']) ?>" class="card-img-top object-fit-cover"
+                                    alt="<?= esc($product['product_name']) ?>" style="height: 180px;">
+                            <?php endif; ?>
+
                             <div class="card-body d-flex flex-column">
                                 <h5 class="card-title"><?= esc($product['product_name']) ?></h5>
-                                <p class="card-text text-muted fw-bold mb-3">
+
+                                <?php if (!empty($product['product_description'])): ?>
+                                    <p class="card-text small text-secondary mb-2">
+                                        <?= esc($product['product_description']) ?>
+                                    </p>
+                                <?php endif; ?>
+
+                                <p class="card-text text-dark fw-bold mb-3">
                                     ₹<?= number_format((float) $product['product_price'], 2) ?>
                                 </p>
 
                                 <form action="<?= base_url('cart/add') ?>" method="post" class="mt-auto">
                                     <?= csrf_field() ?>
                                     <input type="hidden" name="product_id" value="<?= esc($product['product_id']) ?>">
-                                    <div class="input-group mb-2">
-                                        <span class="input-group-text">Qty</span>
-                                        <input type="number" name="quantity" class="form-control" value="1" min="1" required>
-                                    </div>
+                                    <input type="hidden" name="quantity" value="1">
                                     <button type="submit" class="btn btn-primary w-100">Add to Cart</button>
                                 </form>
                             </div>

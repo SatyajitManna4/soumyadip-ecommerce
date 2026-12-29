@@ -10,5 +10,5 @@ class UserModel extends Model
     protected $primaryKey = 'user_id';
     protected $allowedFields = ['user_name', 'user_email', 'user_password'];
     protected $useTimestamps = true;
-    protected $useSoftDeletes = true;
+    protected $useSoftDeletes = false;
 }

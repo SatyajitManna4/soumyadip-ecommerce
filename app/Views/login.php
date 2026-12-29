@@ -36,8 +36,10 @@
                                     placeholder="Enter your password" required>
                             </div>
 
-                            <div class="d-grid">
-                                <button type="submit" class="btn btn-primary btn-lg fs-6">Login</button>
+                            <div class="d-flex gap-2">
+                                <a href="<?= base_url('/') ?>"
+                                    class="btn btn-outline-secondary btn-lg fs-6 w-50">Back</a>
+                                <button type="submit" class="btn btn-primary btn-lg fs-6 w-50">Login</button>
                             </div>
                         </form>
                     </div>

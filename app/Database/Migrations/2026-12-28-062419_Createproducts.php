@@ -25,6 +25,16 @@ class Createproducts extends Migration
                 'constraint' => '10,2'
             ],
 
+            'product_description' => [
+                'type' => 'TEXT',
+                'null' => true,
+            ],
+            'product_image' => [
+                'type' => 'VARCHAR',
+                'constraint' => 255,
+                'null' => true,
+            ],
+
 
         ]);
         $this->forge->addPrimaryKey('product_id');
