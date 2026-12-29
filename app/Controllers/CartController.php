@@ -2,13 +2,123 @@
 
 namespace App\Controllers;
 
+use App\Models\ProductModel;
+use App\Models\CartItemModel;
+
 class CartController extends BaseController
 {
 
+    public function index()
+    {
+        if (session()->get('isLoggedIn')) {
+            $cartModel = new CartItemModel();
+            $cartItems = $cartModel->getUserCart((int) session()->get('user_id'));
+        } else {
+            $cartItems = session()->get('cart') ?? [];
+        }
+
+        return view('cart', ['cartItems' => $cartItems]);
+    }
 
 
+    public function add()
+    {
+        $productId = (int) $this->request->getPost('product_id');
+        $quantity = max(1, (int) ($this->request->getPost('quantity') ?? 1));
+
+        $productModel = new ProductModel();
+        $product = $productModel->find($productId);
+
+        if (!$product) {
+            return redirect()->back()->with('error', 'Product not found.');
+        }
 
 
+        if (session()->get('isLoggedIn')) {
+            $userId = (int) session()->get('user_id');
+            $cartModel = new CartItemModel();
+
+            $existing = $cartModel->where([
+                'user_id' => $userId,
+                'product_id' => $productId
+            ])->first();
+
+            if ($existing) {
+                $cartModel->update($existing['cart_id'], [
+                    'quantity' => $existing['quantity'] + $quantity
+                ]);
+            } else {
+                $cartModel->insert([
+                    'user_id' => $userId,
+                    'product_id' => $productId,
+                    'quantity' => $quantity
+                ]);
+            }
+        } else {
+            $sessionCart = session()->get('cart') ?? [];
+
+            if (isset($sessionCart[$productId])) {
+                $sessionCart[$productId]['quantity'] += $quantity;
+            } else {
+                $sessionCart[$productId] = [
+                    'product_id' => $product['product_id'],
+                    'product_name' => $product['product_name'],
+                    'product_price' => $product['product_price'],
+                    'quantity' => $quantity,
+                ];
+            }
+
+            session()->set('cart', $sessionCart);
+        }
+
+        return redirect()->back()->with('success', 'Item added to cart!');
+    }
+
+
+    public function update()
+    {
+        $productId = (int) $this->request->getPost('product_id');
+        $quantity = (int) $this->request->getPost('quantity');
+
+        if ($quantity <= 0) {
+            return $this->remove($productId);
+        }
+
+        if (session()->get('isLoggedIn')) {
+            $cartModel = new CartItemModel();
+            $cartModel->where([
+                'user_id' => (int) session()->get('user_id'),
+                'product_id' => $productId
+            ])->set(['quantity' => $quantity])->update();
+        } else {
+            $sessionCart = session()->get('cart') ?? [];
+            if (isset($sessionCart[$productId])) {
+                $sessionCart[$productId]['quantity'] = $quantity;
+                session()->set('cart', $sessionCart);
+            }
+        }
+
+        return redirect()->to('/cart')->with('success', 'Cart updated.');
+    }
+
+
+    public function remove($productId)
+    {
+        if (session()->get('isLoggedIn')) {
+            $cartModel = new CartItemModel();
+            $cartModel->where([
+                'user_id' => (int) session()->get('user_id'),
+                'product_id' => (int) $productId
+            ])->delete();
+        } else {
+            $sessionCart = session()->get('cart') ?? [];
+            unset($sessionCart[$productId]);
+            session()->set('cart', $sessionCart);
+        }
+
+        return redirect()->to('/cart')->with('success', 'Item removed from cart.');
+    }
 }
+
 
 ?>

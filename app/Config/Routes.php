@@ -6,9 +6,20 @@ use CodeIgniter\Router\RouteCollection;
 // $routes->get('/', 'Home::index');
 
 
-// For the Login Page
-$routes->get('/', 'LoginController::index');
+// Product Routes
+$routes->get('/', 'ProductController::index');
 
+// Cart Routes
+$routes->get('cart', 'CartController::index');
+$routes->post('cart/add', 'CartController::add');
+$routes->post('cart/update', 'CartController::update');
+$routes->get('cart/remove/(:num)', 'CartController::remove/$1');
 
-// For the Home Page
-$routes->get('index', 'HomeController::index');
+// Login & Registration Routes
+$routes->get('login', 'LoginController::index');
+$routes->post('login', 'LoginController::authenticate');
+$routes->post('login/authenticate', 'LoginController::authenticate');
+$routes->get('register', 'LoginController::register');
+$routes->post('register', 'LoginController::storeUser');
+$routes->get('logout', 'LoginController::logout');
+

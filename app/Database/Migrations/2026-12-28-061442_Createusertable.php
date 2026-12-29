@@ -47,7 +47,7 @@ class Createusertable extends Migration
             'deleted_at' => [
                 'type' => 'DATETIME',
                 'null' => true,
-                'default' => new RawSql('CURRENT_TIMESTAMP'),
+                'default' => null,
             ]
         ]);
 
