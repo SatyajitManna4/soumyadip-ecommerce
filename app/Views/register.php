@@ -10,7 +10,6 @@
 </head>
 
 <body class="bg-light">
-
     <div class="container py-5">
         <div class="row justify-content-center">
             <div class="col-md-5">
@@ -18,20 +17,62 @@
                     <div class="card-body p-4">
                         <h4 class="card-title text-center mb-4">Create Account</h4>
 
-                        <form action="<?= base_url('register') ?>" method="post">
+                        
+                        <?php if (session()->getFlashdata('error')): ?>
+                            <div class="alert alert-danger">
+                                <?= esc(session()->getFlashdata('error')) ?>
+                            </div>
+                        <?php endif; ?>
+
+                        <?php $errors = session()->getFlashdata('errors') ?? []; ?>
+
+                        <form id="registerForm" action="<?= base_url('register') ?>" method="post" novalidate>
                             <?= csrf_field() ?>
+
+                        
                             <div class="mb-3">
-                                <label class="form-label">Full Name</label>
-                                <input type="text" name="user_name" class="form-control" required>
+                                <label for="user_name" class="form-label">Full Name</label>
+                                <input type="text" id="user_name" name="user_name" value="<?= old('user_name') ?>"
+                                    class="form-control <?= isset($errors['user_name']) ? 'is-invalid' : '' ?>"
+                                    required>
+                                <?php if (isset($errors['user_name'])): ?>
+                                    <div class="invalid-feedback"><?= esc($errors['user_name']) ?></div>
+                                <?php endif; ?>
                             </div>
+
+
                             <div class="mb-3">
-                                <label class="form-label">Email Address</label>
-                                <input type="email" name="user_email" class="form-control" required>
+                                <label for="user_email" class="form-label">Email Address</label>
+                                <input type="email" id="user_email" name="user_email" value="<?= old('user_email') ?>"
+                                    class="form-control <?= isset($errors['user_email']) ? 'is-invalid' : '' ?>"
+                                    required>
+                                <?php if (isset($errors['user_email'])): ?>
+                                    <div class="invalid-feedback"><?= esc($errors['user_email']) ?></div>
+                                <?php endif; ?>
                             </div>
+
+
                             <div class="mb-3">
-                                <label class="form-label">Password</label>
-                                <input type="password" name="user_password" class="form-control" required>
+                                <label for="user_password" class="form-label">Password</label>
+                                <input type="password" id="user_password" name="user_password"
+                                    class="form-control <?= isset($errors['user_password']) ? 'is-invalid' : '' ?>"
+                                    required>
+                                <?php if (isset($errors['user_password'])): ?>
+                                    <div class="invalid-feedback"><?= esc($errors['user_password']) ?></div>
+                                <?php endif; ?>
                             </div>
+
+ 
+                            <div class="mb-3">
+                                <label for="confirm_password" class="form-label">Confirm Password</label>
+                                <input type="password" id="confirm_password" name="confirm_password"
+                                    class="form-control <?= isset($errors['confirm_password']) ? 'is-invalid' : '' ?>"
+                                    required>
+                                <div class="invalid-feedback">
+                                    <?= isset($errors['confirm_password']) ? esc($errors['confirm_password']) : 'Passwords do not match.' ?>
+                                </div>
+                            </div>
+
                             <button type="submit" class="btn btn-success w-100">Register</button>
                         </form>
 
@@ -46,6 +87,37 @@
         </div>
     </div>
 
+    <script>
+        const form = document.getElementById('registerForm');
+        const password = document.getElementById('user_password');
+        const confirmPassword = document.getElementById('confirm_password');
+
+        function validatePasswords() {
+            if (confirmPassword.value === '') {
+                confirmPassword.classList.remove('is-invalid', 'is-valid');
+                return;
+            }
+
+            if (password.value !== confirmPassword.value) {
+                confirmPassword.classList.add('is-invalid');
+                confirmPassword.classList.remove('is-valid');
+            } else {
+                confirmPassword.classList.remove('is-invalid');
+                confirmPassword.classList.add('is-valid');
+            }
+        }
+
+        password.addEventListener('input', validatePasswords);
+        confirmPassword.addEventListener('input', validatePasswords);
+
+        form.addEventListener('submit', function (event) {
+            if (password.value !== confirmPassword.value) {
+                event.preventDefault();
+                event.stopPropagation();
+                confirmPassword.classList.add('is-invalid');
+            }
+        });
+    </script>
 </body>
 
 </html>

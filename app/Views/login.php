@@ -18,22 +18,47 @@
                     <div class="card-body p-4">
                         <h4 class="card-title text-center fw-bold mb-4">Login</h4>
 
+                        
+                        <?php if (session()->getFlashdata('error')): ?>
+                            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                                <?= esc(session()->getFlashdata('error')) ?>
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                            </div>
+                        <?php endif; ?>
 
+                        
+                        <?php if (session()->getFlashdata('success')): ?>
+                            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                                <?= esc(session()->getFlashdata('success')) ?>
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                            </div>
+                        <?php endif; ?>
 
+                        <?php $errors = session()->getFlashdata('errors') ?? []; ?>
 
-                        <form action="<?= base_url('login/authenticate') ?>" method="post">
+                        <form action="<?= base_url('login/authenticate') ?>" method="post" novalidate>
                             <?= csrf_field() ?>
 
+                            
                             <div class="mb-3">
                                 <label for="user_email" class="form-label">Email address</label>
-                                <input type="email" id="user_email" name="user_email" class="form-control"
+                                <input type="email" id="user_email" name="user_email"
+                                    class="form-control <?= isset($errors['user_email']) ? 'is-invalid' : '' ?>"
                                     placeholder="name@example.com" value="<?= old('user_email') ?>" required autofocus>
+                                <?php if (isset($errors['user_email'])): ?>
+                                    <div class="invalid-feedback"><?= esc($errors['user_email']) ?></div>
+                                <?php endif; ?>
                             </div>
 
+                            
                             <div class="mb-4">
                                 <label for="user_password" class="form-label">Password</label>
-                                <input type="password" id="user_password" name="user_password" class="form-control"
+                                <input type="password" id="user_password" name="user_password"
+                                    class="form-control <?= isset($errors['user_password']) ? 'is-invalid' : '' ?>"
                                     placeholder="Enter your password" required>
+                                <?php if (isset($errors['user_password'])): ?>
+                                    <div class="invalid-feedback"><?= esc($errors['user_password']) ?></div>
+                                <?php endif; ?>
                             </div>
 
                             <div class="d-flex gap-2">

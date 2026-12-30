@@ -9,16 +9,27 @@ class CartController extends BaseController
 {
 
     public function index()
-    {
-        if (session()->get('isLoggedIn')) {
-            $cartModel = new CartItemModel();
-            $cartItems = $cartModel->getUserCart((int) session()->get('user_id'));
-        } else {
-            $cartItems = session()->get('cart') ?? [];
-        }
-
-        return view('cart', ['cartItems' => $cartItems]);
+{
+    if (session()->get('isLoggedIn')) {
+        $cartModel = new CartItemModel();
+        $cartItems = $cartModel->getUserCart((int) session()->get('user_id'));
+    } else {
+        $cartItems = session()->get('cart') ?? [];
     }
+
+    
+    $cartCount = 0;
+    foreach ($cartItems as $item) {
+        $qty = is_array($item) ? ($item['quantity'] ?? 1) : ($item->quantity ?? 1);
+        $cartCount += (int) $qty;
+    }
+
+    return view('cart', [
+        'cartItems' => $cartItems,
+        'cartCount' => $cartCount,
+    ]);
+}
+
 
 
     public function add()
