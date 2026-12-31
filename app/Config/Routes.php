@@ -23,3 +23,11 @@ $routes->get('register', 'LoginController::register');
 $routes->post('register', 'LoginController::storeUser');
 $routes->get('logout', 'LoginController::logout');
 
+
+// Wishlist Routes
+$routes->group('wishlist', ['filter' => 'auth'], function ($routes) {
+    $routes->get('/', 'WishlistController::index');
+    $routes->get('toggle/(:num)', 'WishlistController::toggle/$1');
+    $routes->get('move-to-cart/(:num)', 'WishlistController::moveToCart/$1');
+});
+

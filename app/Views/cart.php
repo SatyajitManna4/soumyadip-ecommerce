@@ -182,7 +182,7 @@
                                                 <input type="hidden" name="product_id" value="<?= esc($item['product_id']) ?>">
                                                 <div class="input-group input-group-sm qty-group">
                                                     <button type="button" class="btn btn-outline-secondary btn-minus">−</button>
-                                                    <input type="number" name="quantity" class="form-control text-center qty-input" value="<?= esc($item['quantity']) ?>" min="0" readonly>
+                                                    <input type="number" name="quantity" class="form-control text-center qty-input" value="<?= esc($item['quantity']) ?>" min="0" >
                                                     <button type="button" class="btn btn-outline-secondary btn-plus">+</button>
                                                 </div>
                                             </form>
