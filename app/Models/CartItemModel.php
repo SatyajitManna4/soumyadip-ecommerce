@@ -13,9 +13,11 @@ class CartItemModel extends Model
 
     public function getUserCart(int $userId): array
     {
-        return $this->select('cart_items.cart_id, cart_items.product_id, cart_items.quantity, products.product_name, products.product_price , products.product_image')
-            ->join('products', 'products.product_id = cart_items.product_id')
-            ->where('cart_items.user_id', $userId)
-            ->findAll();
+        
+    return $this->select('cart_items.*, products.product_name, products.product_price, products.product_image')
+                ->join('products', 'products.product_id = cart_items.product_id')
+                ->where('cart_items.user_id', $userId)
+                ->findAll();
     }
+    
 }

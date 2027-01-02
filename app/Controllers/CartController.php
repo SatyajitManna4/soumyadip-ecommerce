@@ -31,37 +31,38 @@ class CartController extends BaseController
     public function add()
     {
         $productId = (int) $this->request->getPost('product_id');
-        $quantity = max(1, (int) ($this->request->getPost('quantity') ?? 1));
+        $quantity  = max(1, (int) ($this->request->getPost('quantity') ?? 1));
 
         $productModel = new ProductModel();
-        $product = $productModel->find($productId);
+        $product      = $productModel->find($productId);
 
         if (!$product) {
-            return redirect()->back()->with('error', 'Product not found.');
+            return $this->sendResponse('Product not found.', false);
         }
 
         if (session()->get('isLoggedIn')) {
-            $userId = (int) session()->get('user_id');
+            $userId    = (int) session()->get('user_id');
             $cartModel = new CartItemModel();
 
             $existing = $cartModel->where([
                 'user_id'    => $userId,
-                'product_id' => $productId
+                'product_id' => $productId,
             ])->first();
 
             if ($existing) {
                 $cartModel->update($existing['cart_id'], [
-                    'quantity' => $existing['quantity'] + $quantity
+                    'quantity' => $existing['quantity'] + $quantity,
                 ]);
             } else {
                 $cartModel->insert([
                     'user_id'    => $userId,
                     'product_id' => $productId,
-                    'quantity'   => $quantity
+                    'quantity'   => $quantity,
                 ]);
             }
         } else {
             $sessionCart = session()->get('cart') ?? [];
+
             if (isset($sessionCart[$productId])) {
                 $sessionCart[$productId]['quantity'] += $quantity;
             } else {
@@ -73,16 +74,17 @@ class CartController extends BaseController
                     'quantity'      => $quantity,
                 ];
             }
+
             session()->set('cart', $sessionCart);
         }
 
-        return redirect()->back()->with('success', 'Item added to cart!');
+        return $this->sendResponse('Item added to cart!');
     }
 
     public function update()
     {
         $productId = (int) $this->request->getPost('product_id');
-        $quantity = (int) $this->request->getPost('quantity');
+        $quantity  = (int) $this->request->getPost('quantity');
 
         if ($quantity <= 0) {
             return $this->remove($productId);
@@ -92,7 +94,7 @@ class CartController extends BaseController
             $cartModel = new CartItemModel();
             $cartModel->where([
                 'user_id'    => (int) session()->get('user_id'),
-                'product_id' => $productId
+                'product_id' => $productId,
             ])->set(['quantity' => $quantity])->update();
         } else {
             $sessionCart = session()->get('cart') ?? [];
@@ -102,7 +104,7 @@ class CartController extends BaseController
             }
         }
 
-        return redirect()->back()->with('success', 'Cart updated.');
+        return $this->sendResponse('Cart updated.');
     }
 
     public function remove($productId)
@@ -111,14 +113,28 @@ class CartController extends BaseController
             $cartModel = new CartItemModel();
             $cartModel->where([
                 'user_id'    => (int) session()->get('user_id'),
-                'product_id' => (int) $productId
+                'product_id' => (int) $productId,
             ])->delete();
         } else {
             $sessionCart = session()->get('cart') ?? [];
-            unset($sessionCart[$productId]);
+            unset($sessionCart[(int) $productId]);
             session()->set('cart', $sessionCart);
         }
 
-        return redirect()->back()->with('success', 'Item removed from cart.');
+        return $this->sendResponse('Item removed from cart.');
+    }
+
+    private function sendResponse(string $message, bool $success = true)
+    {
+        if ($this->request->isAJAX()) {
+            return $this->response
+                ->setHeader('X-CSRF-TOKEN', csrf_hash())
+                ->setJSON([
+                    'status'  => $success ? 'success' : 'error',
+                    'message' => $message,
+                ]);
+        }
+
+        return redirect()->back()->with($success ? 'success' : 'error', $message);
     }
 }

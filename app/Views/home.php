@@ -265,8 +265,8 @@
                     <a href="<?= base_url('logout') ?>" class="btn btn-danger btn-sm px-3 py-2 rounded-3">
                         <i class="bi bi-box-arrow-right me-1"></i>Logout
 
-                </a>
-                           <?php else: ?>
+                    </a>
+                    <?php else: ?>
                     <a href="<?= base_url('login') ?>" class="btn btn-brand btn-sm px-3 py-2 rounded-3">
                         <i class="bi bi-box-arrow-in-right me-1"></i>Login
                     </a>
@@ -280,20 +280,8 @@
 
     <div class="container px-4 px-md-5">
         <div class="products-wrapper">
-            <?php if (session()->getFlashdata('success')): ?>
-                <div class="alert alert-success alert-dismissible fade show rounded-4 shadow-sm border-0 d-flex align-items-center" role="alert">
-                    <i class="bi bi-check-circle-fill fs-5 me-2"></i>
-                    <div><?= esc(session()->getFlashdata('success')) ?></div>
-                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                </div>
-            <?php endif; ?>
-
-            <?php if (session()->getFlashdata('error')): ?>
-                <div class="alert alert-danger alert-dismissible fade show rounded-3 shadow-sm border-0" role="alert">
-                    <?= esc(session()->getFlashdata('error')) ?>
-                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                </div>
-            <?php endif; ?>
+            <?php session()->getFlashdata('error') ?>                                        
+            <?php session()->getFlashdata('success') ?>
 
             <div class="d-flex justify-content-between align-items-end mb-4 pb-2 border-bottom">
                 <div>
@@ -387,87 +375,115 @@
 
     <script>
         document.addEventListener('DOMContentLoaded', () => {
-            const csrfName = '<?= csrf_token() ?>';
-            let csrfHash = '<?= csrf_hash() ?>';
-            const cartBadge = document.getElementById('navbarCartBadge');
+    const csrfName = '<?= csrf_token() ?>';
+    let csrfHash = '<?= csrf_hash() ?>';
+    const cartBadge = document.getElementById('navbarCartBadge');
 
-            function updateNavbarBadge(delta) {
-                if (!cartBadge) return;
-                let currentTotal = parseInt(cartBadge.textContent.trim(), 10) || 0;
-                currentTotal = Math.max(0, currentTotal + delta);
+    const addUrl = '<?= base_url('cart/add') ?>';
+    const updateUrl = '<?= base_url('cart/update') ?>';
 
-                if (currentTotal > 0) {
-                    cartBadge.innerHTML = `${currentTotal} <span class="visually-hidden">items in cart</span>`;
-                    cartBadge.classList.remove('d-none');
-                } else {
-                    cartBadge.textContent = '0';
-                    cartBadge.classList.add('d-none');
-                }
-            }
+    function updateNavbarBadge(delta) {
+        if (!cartBadge) return;
+        let currentTotal = parseInt(cartBadge.textContent.trim(), 10) || 0;
+        currentTotal = Math.max(0, currentTotal + delta);
 
-            async function syncCartWithServer(url, productId, quantity) {
-                const formData = new FormData();
-                formData.append('product_id', productId);
-                formData.append('quantity', quantity);
-                formData.append(csrfName, csrfHash);
+        if (currentTotal > 0) {
+            cartBadge.innerHTML = `${currentTotal} <span class="visually-hidden">items in cart</span>`;
+            cartBadge.classList.remove('d-none');
+        } else {
+            cartBadge.textContent = '0';
+            cartBadge.classList.add('d-none');
+        }
+    }
 
-                try {
-                    const response = await fetch(url, {
-                        method: 'POST',
-                        headers: {
-                            'X-Requested-With': 'XMLHttpRequest'
-                        },
-                        body: formData
-                    });
+    async function syncCartWithServer(url, productId, quantity) {
+        const formData = new FormData();
+        formData.append('product_id', productId);
+        formData.append('quantity', quantity);
+        formData.append(csrfName, csrfHash);
 
-                    const newCsrf = response.headers.get('X-CSRF-TOKEN');
-                    if (newCsrf) csrfHash = newCsrf;
-                } catch (err) {
-                    console.error('Cart sync failed:', err);
-                }
-            }
+        try {
+            const response = await fetch(url, {
+                method: 'POST',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: formData
+            });
 
-            document.querySelectorAll('.cart-action-wrapper').forEach(wrapper => {
-                const productId = wrapper.dataset.productId;
-                const addBtn = wrapper.querySelector('.btn-add-initial');
-                const qtyBox = wrapper.querySelector('.qty-control-box');
-                const minusBtn = wrapper.querySelector('.btn-qty-minus');
-                const plusBtn = wrapper.querySelector('.btn-qty-plus');
-                const qtyDisplay = wrapper.querySelector('.qty-value');
+            const newCsrf = response.headers.get('X-CSRF-TOKEN');
+            if (newCsrf) csrfHash = newCsrf;
+        } catch (err) {
+            console.error('Cart sync failed:', err);
+        }
+    }
 
-                
-                addBtn.addEventListener('click', () => {
-                    addBtn.classList.add('d-none');
-                    qtyBox.classList.remove('d-none');
-                    qtyDisplay.textContent = '1';
-                    updateNavbarBadge(1);
-                    syncCartWithServer('', productId, 1);
-                });
-                
-                plusBtn.addEventListener('click', () => {
-                let qty = parseInt(qtyDisplay.textContent, 10) || 1;
-                qty += 1;
-                qtyDisplay.textContent = qty;
-                updateNavbarBadge(1);
-                syncCartWithServer('', productId, qty);
-                });
-                
-                minusBtn.addEventListener('click', () => {
-                let qty = parseInt(qtyDisplay.textContent, 10) || 1;
-                qty -= 1;
-                updateNavbarBadge(-1);
-                if (qty <= 0) {
+    document.querySelectorAll('.cart-action-wrapper').forEach(wrapper => {
+        const productId = wrapper.dataset.productId;
+        const addBtn = wrapper.querySelector('.btn-add-initial');
+        const qtyBox = wrapper.querySelector('.qty-control-box');
+        const minusBtn = wrapper.querySelector('.btn-qty-minus');
+        const plusBtn = wrapper.querySelector('.btn-qty-plus');
+        const qtyDisplay = wrapper.querySelector('.qty-value');
+
+        addBtn.addEventListener('click', () => {
+            addBtn.classList.add('d-none');
+            qtyBox.classList.remove('d-none');
+            qtyDisplay.textContent = '1';
+            updateNavbarBadge(1);
+            syncCartWithServer(addUrl, productId, 1);
+        });
+
+        plusBtn.addEventListener('click', () => {
+            let qty = parseInt(qtyDisplay.textContent, 10) || 1;
+            qty += 1;
+            qtyDisplay.textContent = qty;
+            updateNavbarBadge(1);
+            syncCartWithServer(updateUrl, productId, qty);
+        });
+
+        minusBtn.addEventListener('click', () => {
+            let qty = parseInt(qtyDisplay.textContent, 10) || 1;
+            qty -= 1;
+            updateNavbarBadge(-1);
+
+            if (qty <= 0) {
                 qtyBox.classList.add('d-none');
                 addBtn.classList.remove('d-none');
                 qtyDisplay.textContent = '1';
-                syncCartWithServer('', productId, 0);
-                } else {
+                syncCartWithServer(updateUrl, productId, 0);
+            } else {
                 qtyDisplay.textContent = qty;
-                syncCartWithServer('', productId, qty);
-                }
-                });
-                });
-                });
+                syncCartWithServer(updateUrl, productId, qty);
+            }
+        });
+    });
+});
+
+    </script>
+
+
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+
+        <?php if(session()->getFlashdata('success')) : ?>
+            Swal.fire({
+            icon: 'success',
+            title: 'Success!',
+            text: '<?= esc(session()->getFlashdata('success'), 'js') ?>',
+            timer: 2500,
+            showConfirmButton: false
+        });
+
+        <?php endif;?>
+
+        <?php if (session()->getFlashdata('error')): ?>
+        Swal.fire({
+            icon: 'error',
+            title: 'Oops...',
+            text: '<?= esc(session()->getFlashdata('error'), 'js') ?>'
+        });
+    <?php endif; ?>
     </script>
 
  </body>

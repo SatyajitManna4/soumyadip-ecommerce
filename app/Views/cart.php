@@ -8,12 +8,20 @@
         integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
     
     <style>
-        body { 
-            padding-top: 85px; 
+        :root {
+            --brand-primary: #059669;
+            --brand-primary-hover: #047857;
+            --brand-accent: #f43f5e;
+            --surface-bg: #f4f7f6;
+            --nav-gradient: linear-gradient(135deg, #111827 0%, #064e3b 100%);
+        }
+
+        body {
+            padding-top: 88px;
             padding-bottom: 60px;
             font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-            background-color: #f4f6f9;
-            color: #1e293b;
+            background-color: var(--surface-bg);
+            color: #1f2937;
         }
 
         .cart-wrapper {
@@ -21,26 +29,46 @@
             margin: 0 auto;
         }
 
+        
         .navbar {
-            background-color: #111827 !important;
+            background: var(--nav-gradient) !important;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
         }
 
+        .navbar-brand {
+            letter-spacing: 0.02em;
+            font-size: 1.35rem;
+        }
+
+        .brand-icon-box {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 34px;
+            height: 34px;
+            border-radius: 9px;
+            background: linear-gradient(135deg, #10b981, #0d9488);
+            color: #ffffff;
+        }
+
+        
         .cart-card {
-            border: 1px solid rgba(0, 0, 0, 0.06);
-            border-radius: 16px;
+            border: 1px solid rgba(5, 150, 105, 0.14);
+            border-radius: 18px;
             background: #ffffff;
             overflow: hidden;
+            box-shadow: 0 10px 25px rgba(5, 150, 105, 0.06);
         }
 
         .table thead th {
-            background-color: #f8fafc;
-            color: #475569;
-            font-weight: 600;
-            font-size: 0.85rem;
+            background-color: #ecfdf5;
+            color: #064e3b;
+            font-weight: 700;
+            font-size: 0.82rem;
             text-transform: uppercase;
             letter-spacing: 0.04em;
             padding: 1rem 1.25rem;
-            border-bottom: 1px solid #e2e8f0;
+            border-bottom: 1px solid #d1fae5;
         }
 
         .table tbody td {
@@ -49,48 +77,140 @@
         }
 
         .table tfoot td {
-            background-color: #f8fafc;
+            background-color: #f9fafb;
             padding: 1.25rem;
-            border-top: 1px solid #e2e8f0;
+            border-top: 1px solid #d1fae5;
         }
 
-        input[type=number]::-webkit-inner-spin-button,
-        input[type=number]::-webkit-outer-spin-button {
+        
+        .cart-img-box {
+            width: 60px;
+            height: 60px;
+            padding: 6px;
+            border-radius: 12px;
+            background: radial-gradient(circle at center, #ffffff 40%, #ecfdf5 100%);
+            border: 1px solid #d1fae5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .cart-img-box img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+
+        
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
             -webkit-appearance: none;
             margin: 0;
         }
-        input[type=number] {
+        input[type="number"] {
             -moz-appearance: textfield;
         }
 
-        .qty-group {
-            width: 118px;
+        .qty-control-box {
+            display: inline-flex;
+            align-items: center;
+            justify-content: space-between;
+            background-color: #ecfdf5;
+            border-radius: 11px;
+            padding: 4px;
+            height: 40px;
+            border: 1px solid #d1fae5;
+        }
+
+        .qty-btn {
+            width: 32px;
+            height: 30px;
+            border: none;
             border-radius: 8px;
-            overflow: hidden;
-        }
-
-        .qty-group .btn {
-            border-color: #cbd5e1;
-            color: #334155;
-            font-weight: 600;
-        }
-
-        .qty-group .btn:hover {
-            background-color: #f1f5f9;
-            color: #0f172a;
-        }
-
-        .qty-group .form-control {
-            border-color: #cbd5e1;
             background-color: #ffffff;
+            color: #064e3b;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+            transition: all 0.15s ease;
+        }
+
+        .qty-btn:hover {
+            background-color: var(--brand-primary);
+            color: #ffffff;
+        }
+
+        .qty-input {
+            width: 38px;
+            border: none;
+            background: transparent;
+            font-weight: 700;
+            font-size: 0.95rem;
+            color: #064e3b;
+            text-align: center;
+            padding: 0;
+        }
+
+        .qty-input:focus {
+            outline: none;
+        }
+
+        
+        .btn-brand {
+            background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+            border: none;
+            color: #ffffff;
+            border-radius: 11px;
             font-weight: 600;
-            color: #0f172a;
+            padding: 0.55rem 1.1rem;
+            box-shadow: 0 4px 12px rgba(5, 150, 105, 0.25);
+            transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+        }
+
+        .btn-brand:hover {
+            color: #ffffff;
+            filter: brightness(1.06);
+            transform: translateY(-1px);
+            box-shadow: 0 6px 16px rgba(5, 150, 105, 0.35);
+        }
+
+        .btn-remove-item {
+            color: var(--brand-accent);
+            background-color: #fff1f2;
+            border: 1px solid #fecdd3;
+            border-radius: 9px;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+
+        .btn-remove-item:hover {
+            background-color: var(--brand-accent);
+            border-color: var(--brand-accent);
+            color: #ffffff;
+        }
+
+        .count-badge {
+            background-color: #ecfdf5;
+            color: #064e3b;
+            border: 1px solid #a7f3d0;
+            font-weight: 600;
         }
 
         .grand-total-amount {
-            font-size: 1.35rem;
-            font-weight: 700;
-            color: #0f172a;
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: var(--brand-primary);
+            letter-spacing: -0.02em;
+        }
+
+        .guest-banner {
+            background-color: #ecfdf5;
+            border: 1px solid #a7f3d0;
+            color: #064e3b;
+            border-radius: 14px;
         }
     </style>
 </head>
@@ -120,19 +240,8 @@
     <div class="container px-4 px-md-5">
         <div class="cart-wrapper">
 
-            <?php if (session()->getFlashdata('success')): ?>
-                <div class="alert alert-success alert-dismissible fade show rounded-3 shadow-sm border-0" role="alert">
-                    <?= esc(session()->getFlashdata('success')) ?>
-                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                </div>
-            <?php endif; ?>
-
-            <?php if (session()->getFlashdata('error')): ?>
-                <div class="alert alert-danger alert-dismissible fade show rounded-3 shadow-sm border-0" role="alert">
-                    <?= esc(session()->getFlashdata('error')) ?>
-                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                </div>
-            <?php endif; ?>
+            <?php session()->getFlashdata('error') ?>                                        
+            <?php session()->getFlashdata('success') ?>
 
             <?php if (!session()->get('isLoggedIn') && !empty($cartItems)): ?>
                 <div class="alert alert-warning rounded-3 shadow-sm border-0 d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-4">
@@ -174,7 +283,23 @@
                                         $grandTotal += $subtotal; 
                                     ?>
                                     <tr>
-                                        <td class="fw-semibold text-dark"><?= esc($item['product_name']) ?></td>
+                                        <td>
+                                            <div class="d-flex align-items-center gap-3">
+                                                <?php 
+                                                $img = $item['product_image'] ?? '';
+                                                $imgSrc = str_starts_with($img, 'http') 
+                                                ? $img 
+                                                : base_url('uploads/' . ($img ?: 'default.png'));
+                                                ?>
+                                                <img src="<?= esc($imgSrc) ?>" 
+                                                alt="<?= esc($item['product_name']) ?>" 
+                                                class="rounded-3 border object-fit-cover" 
+                                                style="width: 56px; height: 56px;">
+                                                <span class="fw-semibold text-dark"><?= esc($item['product_name']) ?></span>
+                                            </div>
+                                        </td>
+
+
                                         <td class="text-muted">₹<?= number_format((float) $item['product_price'], 2) ?></td>
                                         <td>
                                             <form action="<?= base_url('cart/update') ?>" method="post" class="qty-form">
@@ -245,6 +370,29 @@
         });
     });
 </script>
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+
+        <?php if(session()->getFlashdata('success')) : ?>
+            Swal.fire({
+            icon: 'success',
+            title: 'Success!',
+            text: '<?= esc(session()->getFlashdata('success'), 'js') ?>',
+            timer: 2500,
+            showConfirmButton: false
+        });
+
+        <?php endif;?>
+
+        <?php if (session()->getFlashdata('error')): ?>
+        Swal.fire({
+            icon: 'error',
+            title: 'Oops...',
+            text: '<?= esc(session()->getFlashdata('error'), 'js') ?>'
+        });
+    <?php endif; ?>
+    </script>
 
 </body>
 </html>

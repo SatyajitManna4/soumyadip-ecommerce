@@ -18,11 +18,8 @@
                         <h4 class="card-title text-center mb-4">Create Account</h4>
 
                         
-                        <?php if (session()->getFlashdata('error')): ?>
-                            <div class="alert alert-danger">
-                                <?= esc(session()->getFlashdata('error')) ?>
-                            </div>
-                        <?php endif; ?>
+                        <?php session()->getFlashdata('error') ?>                                        
+                        <?php session()->getFlashdata('success') ?>
 
                         <?php $errors = session()->getFlashdata('errors') ?? []; ?>
 
@@ -117,6 +114,28 @@
                 confirmPassword.classList.add('is-invalid');
             }
         });
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+
+        <?php if(session()->getFlashdata('success')) : ?>
+            Swal.fire({
+            icon: 'success',
+            title: 'Success!',
+            text: '<?= esc(session()->getFlashdata('success'), 'js') ?>',
+            timer: 2500,
+            showConfirmButton: false
+        });
+
+        <?php endif;?>
+
+        <?php if (session()->getFlashdata('error')): ?>
+        Swal.fire({
+            icon: 'error',
+            title: 'Oops...',
+            text: '<?= esc(session()->getFlashdata('error'), 'js') ?>'
+        });
+    <?php endif; ?>
     </script>
 </body>
 

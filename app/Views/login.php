@@ -19,20 +19,9 @@
                         <h4 class="card-title text-center fw-bold mb-4">Login</h4>
 
                         
-                        <?php if (session()->getFlashdata('error')): ?>
-                            <div class="alert alert-danger alert-dismissible fade show" role="alert">
-                                <?= esc(session()->getFlashdata('error')) ?>
-                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                            </div>
-                        <?php endif; ?>
-
-                        
-                        <?php if (session()->getFlashdata('success')): ?>
-                            <div class="alert alert-success alert-dismissible fade show" role="alert">
-                                <?= esc(session()->getFlashdata('success')) ?>
-                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                            </div>
-                        <?php endif; ?>
+                        <?php session()->getFlashdata('error') ?>                                        
+                        <?php session()->getFlashdata('success') ?>
+                            
 
                         <?php $errors = session()->getFlashdata('errors') ?? []; ?>
 
@@ -76,6 +65,29 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
         integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
         crossorigin="anonymous"></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+
+        <?php if(session()->getFlashdata('success')) : ?>
+            Swal.fire({
+            icon: 'success',
+            title: 'Success!',
+            text: '<?= esc(session()->getFlashdata('success'), 'js') ?>',
+            timer: 2500,
+            showConfirmButton: false
+        });
+
+        <?php endif;?>
+
+        <?php if (session()->getFlashdata('error')): ?>
+        Swal.fire({
+            icon: 'error',
+            title: 'Oops...',
+            text: '<?= esc(session()->getFlashdata('error'), 'js') ?>'
+        });
+    <?php endif; ?>
+    </script>
 </body>
 
 </html>
