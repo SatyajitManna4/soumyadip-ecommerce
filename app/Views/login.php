@@ -69,22 +69,35 @@
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script>
 
-        <?php if(session()->getFlashdata('success')) : ?>
-            Swal.fire({
+        const Toast = Swal.mixin({
+        toast: true,
+        position: 'top-end',
+        showConfirmButton: false,
+        timer: 3000,
+        timerProgressBar: true,
+        customClass: {
+            popup: 'myshop-toast'
+        },
+        didOpen: (toast) => {
+            toast.onmouseenter = Swal.stopTimer;
+            toast.onmouseleave = Swal.resumeTimer;
+        }
+    });
+
+    <?php if ($successMsg = session()->getFlashdata('success')): ?>
+        Toast.fire({
             icon: 'success',
-            title: 'Success!',
-            text: '<?= esc(session()->getFlashdata('success'), 'js') ?>',
-            timer: 2500,
-            showConfirmButton: false
+            title: '<?= esc($successMsg, 'js') ?>',
+            iconColor: '#059669'
         });
+    <?php endif; ?>
 
-        <?php endif;?>
-
-        <?php if (session()->getFlashdata('error')): ?>
-        Swal.fire({
+    <?php if ($errorMsg = session()->getFlashdata('error')): ?>
+        Toast.fire({
             icon: 'error',
-            title: 'Oops...',
-            text: '<?= esc(session()->getFlashdata('error'), 'js') ?>'
+            title: '<?= esc($errorMsg, 'js') ?>',
+            iconColor: '#f43f5e',
+            timer: 4000
         });
     <?php endif; ?>
     </script>

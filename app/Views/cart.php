@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="<?= csrf_hash() ?>">
     <title>MyShop - Your Cart</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
         integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
@@ -212,6 +213,7 @@
             color: #064e3b;
             border-radius: 14px;
         }
+        
     </style>
 </head>
 <body>
@@ -240,8 +242,10 @@
     <div class="container px-4 px-md-5">
         <div class="cart-wrapper">
 
-            <?php session()->getFlashdata('error') ?>                                        
+                                                    
             <?php session()->getFlashdata('success') ?>
+            <?php session()->getFlashdata('error') ?>
+            
 
             <?php if (!session()->get('isLoggedIn') && !empty($cartItems)): ?>
                 <div class="alert alert-warning rounded-3 shadow-sm border-0 d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-4">
@@ -256,8 +260,8 @@
                     <p class="text-muted small mb-0">Review and update the items in your bag</p>
                 </div>
                 <?php if (!empty($cartItems)): ?>
-                    <span class="badge bg-white text-dark border px-3 py-2 rounded-pill shadow-sm">
-                        <?= count($cartItems) ?> <?= count($cartItems) === 1 ? 'Product' : 'Products' ?>
+                    <span id="cart-item-badge" class="badge bg-white text-dark border px-3 py-2 rounded-pill shadow-sm">
+                    <?= count($cartItems) ?> <?= count($cartItems) === 1 ? 'Product' : 'Products' ?>
                     </span>
                 <?php endif; ?>
             </div>
@@ -282,7 +286,7 @@
                                         $subtotal = (float) $item['product_price'] * (int) $item['quantity']; 
                                         $grandTotal += $subtotal; 
                                     ?>
-                                    <tr>
+                                    <tr data-price="<?= esc($item['product_price']) ?>">
                                         <td>
                                             <div class="d-flex align-items-center gap-3">
                                                 <?php 
@@ -299,7 +303,6 @@
                                             </div>
                                         </td>
 
-
                                         <td class="text-muted">₹<?= number_format((float) $item['product_price'], 2) ?></td>
                                         <td>
                                             <form action="<?= base_url('cart/update') ?>" method="post" class="qty-form">
@@ -312,7 +315,7 @@
                                                 </div>
                                             </form>
                                         </td>
-                                        <td class="fw-bold text-dark">₹<?= number_format($subtotal, 2) ?></td>
+                                        <td class="fw-bold text-dark item-subtotal">₹<?= number_format($subtotal, 2) ?></td>
                                         <td class="text-end">
                                             <a href="<?= base_url('cart/remove/' . esc($item['product_id'], 'url')) ?>" class="btn btn-sm btn-outline-danger rounded-3 px-3">
                                                 Remove
@@ -350,46 +353,158 @@
         crossorigin="anonymous"></script>
 
 <script>
-    document.querySelectorAll('.qty-form').forEach(form => {
-        const input = form.querySelector('.qty-input');
-        const btnMinus = form.querySelector('.btn-minus');
-        const btnPlus = form.querySelector('.btn-plus');
-
-        btnMinus.addEventListener('click', () => {
-            let currentVal = parseInt(input.value) || 1;
-            if (currentVal > 0) {
-                input.value = currentVal - 1;
-                form.submit();
-            }
-        });
-
-        btnPlus.addEventListener('click', () => {
-            let currentVal = parseInt(input.value) || 0;
-            input.value = currentVal + 1;
-            form.submit();
-        });
+const formatINR = (amount) => {
+    return '₹' + Number(amount).toLocaleString('en-IN', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
     });
+};
+
+const recalculateTotals = () => {
+    let grandTotal = 0;
+    const rows = document.querySelectorAll('tbody tr[data-price]');
+
+    if (rows.length === 0) {
+        location.reload();
+        return;
+    }
+
+    rows.forEach(row => {
+        const qtyInput = row.querySelector('.qty-input');
+        const subtotalEl = row.querySelector('.item-subtotal');
+        if (!qtyInput || !subtotalEl) return;
+
+        const price = parseFloat(row.dataset.price) || 0;
+        const qty = parseInt(qtyInput.value) || 0;
+        const subtotal = price * qty;
+
+        subtotalEl.textContent = formatINR(subtotal);
+        grandTotal += subtotal;
+    });
+
+    const grandTotalEl = document.querySelector('.grand-total-amount');
+    if (grandTotalEl) {
+        grandTotalEl.textContent = formatINR(grandTotal);
+    }
+
+    const badge = document.getElementById('cart-item-badge');
+    if (badge) {
+        badge.textContent = `${rows.length} ${rows.length === 1 ? 'Product' : 'Products'}`;
+    }
+};
+
+const syncCartQuantity = async (form) => {
+    const row = form.closest('tr');
+    const qty = parseInt(form.querySelector('.qty-input').value) || 0;
+    const formData = new FormData(form);
+
+    try {
+        const response = await fetch(form.action, {
+            method: 'POST',
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest',
+                'Accept': 'application/json'
+            },
+            body: formData
+        });
+
+        const rawText = await response.text();
+        let result;
+        try {
+            result = JSON.parse(rawText);
+        } catch (e) {
+            console.error('Non-JSON response:', response.status, rawText);
+            Swal.fire({
+                icon: 'error',
+                title: `Server Error (${response.status})`,
+                text: response.status === 403
+                    ? 'CSRF Token Mismatch (403). Reload the page and try again.'
+                    : `Server returned HTML instead of JSON (HTTP ${response.status}). Check Console.`
+            });
+            return;
+        }
+
+        
+        const newHash = result.csrf_hash || response.headers.get('X-CSRF-TOKEN');
+        const tokenName = result.csrf_token || '<?= csrf_token() ?>';
+        if (newHash) {
+            document.querySelectorAll(`input[name="${tokenName}"]`).forEach(el => {
+                el.value = newHash;
+            });
+        }
+
+        if (response.ok && result.status === 'success') {
+            if (qty <= 0) {
+                row.remove();
+            }
+            recalculateTotals();
+        } else {
+            Swal.fire({ icon: 'error', title: 'Oops...', text: result.message || 'Update failed.' });
+        }
+    } catch (error) {
+        console.error('Fetch failed:', error);
+        Swal.fire({ icon: 'error', title: 'Error', text: error.message });
+    }
+};
+
+document.querySelectorAll('.qty-form').forEach(form => {
+    const input = form.querySelector('.qty-input');
+    const btnMinus = form.querySelector('.btn-minus');
+    const btnPlus = form.querySelector('.btn-plus');
+
+    btnMinus.addEventListener('click', () => {
+        let currentVal = parseInt(input.value) || 1;
+        if (currentVal > 0) {
+            input.value = currentVal - 1;
+            syncCartQuantity(form);
+        }
+    });
+
+    btnPlus.addEventListener('click', () => {
+        let currentVal = parseInt(input.value) || 0;
+        input.value = currentVal + 1;
+        syncCartQuantity(form);
+    });
+
+    input.addEventListener('change', () => {
+        if ((parseInt(input.value) || 0) < 0) input.value = 0;
+        syncCartQuantity(form);
+    });
+});
 </script>
 
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script>
 
-        <?php if(session()->getFlashdata('success')) : ?>
-            Swal.fire({
+        const Toast = Swal.mixin({
+        toast: true,
+        position: 'top-end',
+        showConfirmButton: false,
+        timer: 3000,
+        timerProgressBar: true,
+        customClass: {
+            popup: 'myshop-toast'
+        },
+        didOpen: (toast) => {
+            toast.onmouseenter = Swal.stopTimer;
+            toast.onmouseleave = Swal.resumeTimer;
+        }
+    });
+
+    <?php if ($successMsg = session()->getFlashdata('success')): ?>
+        Toast.fire({
             icon: 'success',
-            title: 'Success!',
-            text: '<?= esc(session()->getFlashdata('success'), 'js') ?>',
-            timer: 2500,
-            showConfirmButton: false
+            title: '<?= esc($successMsg, 'js') ?>',
+            iconColor: '#059669'
         });
+    <?php endif; ?>
 
-        <?php endif;?>
-
-        <?php if (session()->getFlashdata('error')): ?>
-        Swal.fire({
+    <?php if ($errorMsg = session()->getFlashdata('error')): ?>
+        Toast.fire({
             icon: 'error',
-            title: 'Oops...',
-            text: '<?= esc(session()->getFlashdata('error'), 'js') ?>'
+            title: '<?= esc($errorMsg, 'js') ?>',
+            iconColor: '#f43f5e',
+            timer: 4000
         });
     <?php endif; ?>
     </script>

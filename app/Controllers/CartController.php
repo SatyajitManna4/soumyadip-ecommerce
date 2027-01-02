@@ -5,6 +5,8 @@ namespace App\Controllers;
 use App\Models\ProductModel;
 use App\Models\CartItemModel;
 
+
+
 class CartController extends BaseController
 {
     public function index()
@@ -83,7 +85,7 @@ class CartController extends BaseController
 
     public function update()
     {
-        $productId = (int) $this->request->getPost('product_id');
+         $productId = (int) $this->request->getPost('product_id');
         $quantity  = (int) $this->request->getPost('quantity');
 
         if ($quantity <= 0) {
@@ -92,10 +94,14 @@ class CartController extends BaseController
 
         if (session()->get('isLoggedIn')) {
             $cartModel = new CartItemModel();
-            $cartModel->where([
+            $existing = $cartModel->where([
                 'user_id'    => (int) session()->get('user_id'),
                 'product_id' => $productId,
-            ])->set(['quantity' => $quantity])->update();
+            ])->first();
+
+            if ($existing) {
+                $cartModel->update($existing['cart_id'], ['quantity' => $quantity]);
+            }
         } else {
             $sessionCart = session()->get('cart') ?? [];
             if (isset($sessionCart[$productId])) {
@@ -104,24 +110,24 @@ class CartController extends BaseController
             }
         }
 
-        return $this->sendResponse('Cart updated.');
-    }
+        return $this->sendResponse('Cart updated.');    
+        }
 
     public function remove($productId)
     {
         if (session()->get('isLoggedIn')) {
-            $cartModel = new CartItemModel();
-            $cartModel->where([
-                'user_id'    => (int) session()->get('user_id'),
-                'product_id' => (int) $productId,
-            ])->delete();
-        } else {
-            $sessionCart = session()->get('cart') ?? [];
-            unset($sessionCart[(int) $productId]);
-            session()->set('cart', $sessionCart);
-        }
+        $cartModel = new CartItemModel();
+        $cartModel->where([
+            'user_id'    => (int) session()->get('user_id'),
+            'product_id' => (int) $productId,
+        ])->delete();
+    } else {
+        $sessionCart = session()->get('cart') ?? [];
+        unset($sessionCart[(int) $productId]);
+        session()->set('cart', $sessionCart);
+    }
 
-        return $this->sendResponse('Item removed from cart.');
+    return $this->sendResponse('Item removed from cart.');
     }
 
     private function sendResponse(string $message, bool $success = true)
@@ -130,11 +136,14 @@ class CartController extends BaseController
             return $this->response
                 ->setHeader('X-CSRF-TOKEN', csrf_hash())
                 ->setJSON([
-                    'status'  => $success ? 'success' : 'error',
-                    'message' => $message,
+                    'status'     => $success ? 'success' : 'error',
+                    'message'    => $message,
+                    'csrf_token' => csrf_token(),
+                    'csrf_hash'  => csrf_hash(),
                 ]);
         }
 
         return redirect()->back()->with($success ? 'success' : 'error', $message);
+
     }
 }
